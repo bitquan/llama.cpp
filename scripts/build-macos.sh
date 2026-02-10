@@ -8,6 +8,21 @@ set -euo pipefail
 #   GGML_NATIVE=ON ./scripts/build-macos.sh           # build with native optimizations (may enable extra checks)
 #   GGML_NATIVE=ON GGML_INTERNAL_NOSVE=ON ./scripts/build-macos.sh  # enable native but disable SVE
 #   CLEAN=0 PARALLEL=8 ./scripts/build-macos.sh       # keep build dir and use 8 threads
+#
+# Note about SVE on Apple Silicon:
+#   Some SVE detection checks compile and run a small binary; on non-SVE macOS
+#   systems these runtime checks can hang during CMake configure. To enable
+#   CPU optimizations safely without running SVE probes, prefer one of the
+#   following:
+#
+#     # Enable a set of safe ARM CPU variants (dotprod, fp16, i8mm) without GGML_NATIVE
+#     GGML_CPU_ALL_VARIANTS=ON GGML_CPU_ARM_ARCH=armv8.5-a+fp16+i8mm ./scripts/build-macos.sh
+#
+#     # Or enable native mode but explicitly skip SVE runtime checks
+#     GGML_NATIVE=ON GGML_INTERNAL_NOSVE=ON ./scripts/build-macos.sh
+#
+#   The script will also install Homebrew libomp if needed and set the
+#   appropriate OpenMP compile/link flags automatically.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
